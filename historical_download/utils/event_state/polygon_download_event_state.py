@@ -4,6 +4,7 @@ from historical_download.utils.event_state.download_event_state import (
     DownloadEventStateProcessing,
     DownloadEventStateQueuing,
     DownloadEventStatePending,
+    DownloadEventStateSkipped,
 )
 
 
@@ -29,5 +30,10 @@ class PolygonDownloadEventStateSuccessful(DownloadEventStateSuccessful):
 
 
 class PolygonDownloadEventStateFailed(DownloadEventStateFailed):
+
+    pass
+
+
+class PolygonDownloadEventStateSkipped(DownloadEventStateSkipped):
 
     pass
