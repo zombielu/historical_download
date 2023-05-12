@@ -20,4 +20,3 @@ class DownloadEvent(MyBase):
     to_date = Column(DATE, nullable=False)
     status = Column(TEXT, nullable=False, default='pending')
     updated_at = Column(TIMESTAMP)
-
