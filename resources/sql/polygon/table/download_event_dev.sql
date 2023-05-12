@@ -1,18 +1,16 @@
 BEGIN;
 
--- ENUM type for status
-CREATE TYPE download_status AS ENUM('pending', 'queuing', 'processing', 'successful', 'failed', 'skipped');
 
 CREATE TABLE IF NOT EXISTS polygon_dev.download_event_dev (
     id SERIAL PRIMARY KEY,
     ticker_id INT,
     multiplier INT NOT NULL DEFAULT 1,
     timespan TEXT NOT NULL,
-    from DATE NOT NULL,
-    to DATE NOT NULL,
-    status download_status NOT NULL DEFAULT 'pending',
+    from_date DATE NOT NULL,
+    to_date DATE NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
     updated_at TIMESTAMP,
-    CONSTRAINT ticker_id_fk FOREIGN KEY (ticker_id) REFERENCES ticker(id) 
+    CONSTRAINT ticker_id_fk FOREIGN KEY (ticker_id) REFERENCES polygon_dev.ticker_dev(id) 
 );
 
 -- function for trigger on [updated_at] timestamp

@@ -8,6 +8,6 @@ CREATE TABLE IF NOT EXISTS polygon_dev.ticker_dev (
     type TEXT
 );
 
-CREATE INDEX idx_ticker_symbol ON ticker_dev USING HASH (symbol);
+CREATE INDEX idx_ticker_symbol ON polygon_dev.ticker_dev USING HASH (symbol);
 
 END;
