@@ -9,11 +9,10 @@ CREATE TABLE IF NOT EXISTS polygon_dev.agg_1_minute_dev (
     close FLOAT NOT NULL,
     volume INT NOT NULL,
     PRIMARY KEY (ticker_id, window_start_at),
-    CONSTRAINT agg_1_minute_dev_ticker_id_fkey FOREIGN KEY (ticker_id) REFERENCES polygon_dev.ticker_dev(id) 
+    CONSTRAINT agg_1_minute_dev_ticker_id_fkey FOREIGN KEY (ticker_id) REFERENCES info_dev.ticker_dev(id)
 );
 
 CREATE INDEX agg_1_minute_dev_ticker_id_idx ON polygon_dev.agg_1_minute_dev USING BTREE (ticker_id);
 CREATE INDEX agg_1_minute_dev_window_start_at_idx ON polygon_dev.agg_1_minute_dev USING BTREE (window_start_at);
-
 
 END;

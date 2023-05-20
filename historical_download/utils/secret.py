@@ -68,19 +68,39 @@ class SecretProperties(type):
         return os.getenv('POLYGON_API_KEY')
 
     @property
-    def table_name_polygon_download_event(cls):
-        cls.__load_dot_env()
-        return os.getenv('TABLE_NAME_POLYGON_DOWNLOAD_EVENT')
-
-    @property
-    def table_name_polygon_ticker(cls):
-        cls.__load_dot_env()
-        return os.getenv('TABLE_NAME_POLYGON_TICKER')
-
-    @property
     def table_name_polygon_agg_1_minute(cls):
         cls.__load_dot_env()
         return os.getenv('TABLE_NAME_POLYGON_AGG_1_MINUTE')
+
+    @property
+    def schema_name_info(cls):
+        cls.__load_dot_env()
+        return os.getenv('SCHEMA_NAME_INFO')
+
+    @property
+    def schema_name_event(cls):
+        cls.__load_dot_env()
+        return os.getenv('SCHEMA_NAME_EVENT')
+
+    @property
+    def table_name_polygon_ticker_to_tag(cls):
+        cls.__load_dot_env()
+        return os.getenv('TABLE_NAME_POLYGON_TICKER_TO_TAG')
+
+    @property
+    def table_name_event_download_event(cls):
+        cls.__load_dot_env()
+        return os.getenv('TABLE_NAME_EVENT_DOWNLOAD_EVENT')
+
+    @property
+    def table_name_info_ticker(cls):
+        cls.__load_dot_env()
+        return os.getenv('TABLE_NAME_INFO_TICKER')
+
+    @property
+    def table_name_info_ticker_to_tag(cls):
+        cls.__load_dot_env()
+        return os.getenv('TABLE_NAME_INFO_TICKER_TO_TAG')
 
 
 class Secret(metaclass=SecretProperties):
@@ -102,5 +122,5 @@ def property_generation_helper(env_var_name: str) -> str:
 
 
 if __name__ == '__main__':
-    x = property_generation_helper('TABLE_NAME_POLYGON_AGG_1_MINUTE')
+    x = property_generation_helper('TABLE_NAME_INFO_TICKER_TO_TAG')
     print(x)

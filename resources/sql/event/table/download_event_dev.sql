@@ -1,7 +1,6 @@
 BEGIN;
 
-
-CREATE TABLE IF NOT EXISTS polygon_dev.download_event_dev (
+CREATE TABLE IF NOT EXISTS event_dev.download_event_dev (
     id SERIAL PRIMARY KEY,
     ticker_id INT,
     multiplier INT NOT NULL DEFAULT 1,
@@ -10,7 +9,7 @@ CREATE TABLE IF NOT EXISTS polygon_dev.download_event_dev (
     to_date DATE NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending',
     updated_at TIMESTAMP,
-    CONSTRAINT download_event_dev_ticker_id_fkey FOREIGN KEY (ticker_id) REFERENCES polygon_dev.ticker_dev(id) 
+    CONSTRAINT download_event_dev_ticker_id_fkey FOREIGN KEY (ticker_id) REFERENCES info_dev.ticker_dev(id)
 );
 
 -- function for trigger on [updated_at] timestamp
@@ -24,9 +23,8 @@ $$ LANGUAGE plpgsql;
 
 -- trigger on [updated_at] timestamp
 CREATE TRIGGER trigger_download_event_updated_at
-BEFORE UPDATE ON polygon_dev.download_event_dev
+BEFORE UPDATE ON event_dev.download_event_dev
 FOR EACH ROW
 EXECUTE FUNCTION func_download_event_updated_at();
-
 
 END;

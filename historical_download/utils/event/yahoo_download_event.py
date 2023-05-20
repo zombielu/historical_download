@@ -8,7 +8,7 @@ from historical_download.utils.event_state.yahoo_download_event_state \
         YahooDownloadEventStateSuccessful,
         YahooDownloadEventStateFailed,
         YahooDownloadEventStateSkipped,
-)
+    )
 
 
 class YahooDownloadEvent(DataDownloadEvent):

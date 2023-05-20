@@ -1,4 +1,4 @@
-from historical_download.utils.db.model.polygon.download_event import \
+from historical_download.utils.db.model.event.download_event import \
     DownloadEvent
 from historical_download.utils.db.op.base_crud import BaseCRUD
 

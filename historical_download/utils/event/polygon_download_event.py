@@ -1,14 +1,14 @@
 from historical_download.utils.event.data_download_event import \
     DataDownloadEvent
-from historical_download.utils.event_state.polygon_download_event_state \
-    import (
+from historical_download.utils.event_state.\
+    polygon_download_event_state import (
         PolygonDownloadEventStatePending,
         PolygonDownloadEventStateQueuing,
         PolygonDownloadEventStateProcessing,
         PolygonDownloadEventStateSuccessful,
         PolygonDownloadEventStateFailed,
         PolygonDownloadEventStateSkipped,
-)
+    )
 
 
 class PolygonDownloadEvent(DataDownloadEvent):

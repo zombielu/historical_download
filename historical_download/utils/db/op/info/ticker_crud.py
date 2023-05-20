@@ -1,4 +1,4 @@
-from historical_download.utils.db.model.polygon.ticker import Ticker
+from historical_download.utils.db.model.info.ticker import Ticker
 from historical_download.utils.db.op.base_crud import BaseCRUD
 
 
