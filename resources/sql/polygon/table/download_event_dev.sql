@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS polygon_dev.download_event_dev (
     to_date DATE NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending',
     updated_at TIMESTAMP,
-    CONSTRAINT ticker_id_fk FOREIGN KEY (ticker_id) REFERENCES polygon_dev.ticker_dev(id) 
+    CONSTRAINT download_event_dev_ticker_id_fkey FOREIGN KEY (ticker_id) REFERENCES polygon_dev.ticker_dev(id) 
 );
 
 -- function for trigger on [updated_at] timestamp
