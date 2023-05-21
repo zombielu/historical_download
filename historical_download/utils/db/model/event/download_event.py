@@ -16,7 +16,8 @@ class DownloadEvent(Base, MyBase):
     __table_args__ = ({'schema': Secret.schema_name_event})
 
     id = Column(BIGINT, primary_key=True, nullable=False, autoincrement=True)
-    ticker_id = Column(INTEGER)
+    ticker_id = Column(INTEGER, nullable=False)
+    source = Column(TEXT, nullable=False)
     multiplier = Column(INTEGER, nullable=False, default=1)
     timespan = Column(TEXT, nullable=False)
     from_date = Column(DATE, nullable=False)

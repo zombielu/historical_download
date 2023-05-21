@@ -2,7 +2,8 @@ BEGIN;
 
 CREATE TABLE IF NOT EXISTS event_dev.download_event_dev (
     id SERIAL PRIMARY KEY,
-    ticker_id INT,
+    ticker_id INT NOT NULL,
+    source TEXT NOT NULL,
     multiplier INT NOT NULL DEFAULT 1,
     timespan TEXT NOT NULL,
     from_date DATE NOT NULL,

@@ -3,7 +3,7 @@ from typing import Optional, Literal, List
 
 from sqlalchemy.orm import Session
 
-from historical_download.utils.db.model.polygon.download_event import \
+from historical_download.utils.db.model.event.download_event import \
     DownloadEvent
 from historical_download.utils.db.op.pg_op import PgOp
 from historical_download.utils.event.data_download_event import \

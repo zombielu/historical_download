@@ -25,15 +25,13 @@ class DownloadEventManager:
 
         self.download_event_iterator = download_event_iterator
 
+        self.db_pool_size = db_pool_size
         if not db_pool_size or db_pool_size < 0:
             self.db_pool_size = DB_POOL_SIZE
-        else:
-            self.db_pool_size = db_pool_size
 
+        self.download_consumer_pool_size = download_consumer_pool_size
         if not download_consumer_pool_size or download_consumer_pool_size < 0:
             self.download_consumer_pool_size = DOWNLOAD_CONSUMER_POOL_SIZE
-        else:
-            self.download_consumer_pool_size = download_consumer_pool_size
 
         PgOp.set_pool_size(self.db_pool_size)
         self.db_engine = PgOp.get_or_create_engine()
