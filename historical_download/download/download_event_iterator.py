@@ -19,13 +19,17 @@ class DownloadEventIterator(metaclass=SingletonMeta):
 
     def __init__(
             self,
-            source: Literal['yahoo', 'polygon']
+            source: Literal['yahoo', 'polygon'],
+            state: Literal['pending', 'queuing', 'processing', 'successful',
+                           'failed', 'skipped'] = 'pending',
     ):
         self.source = source
-        self.counter = 0
+        self.state = state
 
         self.event_queue = queue.Queue()
-        for event in self.get_pending_events_from_db():
+        events = self.get_events_from_db()
+        self.size = len(events)
+        for event in events:
             self.event_queue.put(event)
 
     def rec_obj_to_event(self, rec_obj: DownloadEvent) -> DataDownloadEvent:
@@ -45,7 +49,7 @@ class DownloadEventIterator(metaclass=SingletonMeta):
             to_date=rec_obj.to_date,
         )
 
-    def get_pending_events_from_db(self) -> List[DataDownloadEvent]:
+    def get_events_from_db(self) -> List[DataDownloadEvent]:
         engine = PgOp.get_or_create_engine()
         with Session(engine) as session:
             events = [
@@ -53,7 +57,7 @@ class DownloadEventIterator(metaclass=SingletonMeta):
                 for rec in session.query(DownloadEvent)
                 .filter(
                     DownloadEvent.source == self.source,
-                    DownloadEvent.state == 'pending',
+                    DownloadEvent.state == self.state,
                 )
                 .all()
             ]

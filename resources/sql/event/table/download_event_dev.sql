@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS event_dev.download_event_dev (
     timespan TEXT NOT NULL,
     from_date DATE NOT NULL,
     to_date DATE NOT NULL,
-    status TEXT NOT NULL DEFAULT 'pending',
+    state TEXT NOT NULL DEFAULT 'pending',
     updated_at TIMESTAMP,
     CONSTRAINT download_event_dev_ticker_id_fkey FOREIGN KEY (ticker_id) REFERENCES info_dev.ticker_dev(id)
 );

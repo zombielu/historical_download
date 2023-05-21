@@ -17,4 +17,9 @@ class DownloadEventConsumer:
 
     def download(self) -> None:
         for event in self.event_iter:
-            event.download()
+            try:
+                event.set_processing_state()
+                event.download()
+                event.set_successful_state()
+            except:
+                event.set_failed_state()

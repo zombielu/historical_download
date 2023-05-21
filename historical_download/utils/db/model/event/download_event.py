@@ -22,5 +22,5 @@ class DownloadEvent(Base, MyBase):
     timespan = Column(TEXT, nullable=False)
     from_date = Column(DATE, nullable=False)
     to_date = Column(DATE, nullable=False)
-    status = Column(TEXT, nullable=False, default='pending')
+    state = Column(TEXT, nullable=False, default='pending')
     updated_at = Column(TIMESTAMP)

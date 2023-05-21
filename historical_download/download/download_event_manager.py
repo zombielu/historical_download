@@ -32,13 +32,21 @@ class DownloadEventManager:
         self.download_consumer_pool_size = download_consumer_pool_size
         if not download_consumer_pool_size or download_consumer_pool_size < 0:
             self.download_consumer_pool_size = DOWNLOAD_CONSUMER_POOL_SIZE
+        self.download_consumer_pool_size = min(
+            self.download_consumer_pool_size,
+            self.download_event_iterator.size
+        )
 
         PgOp.set_pool_size(self.db_pool_size)
         self.db_engine = PgOp.get_or_create_engine()
 
     def handle_events(self) -> None:
+        if self.download_event_iterator.size <= 0:
+            return
+
         with ThreadPoolExecutor(
-                max_workers=self.download_consumer_pool_size) as executor:
+            max_workers=self.download_consumer_pool_size
+        ) as executor:
             futures = []
             for _ in range(self.download_consumer_pool_size):
                 consumer = DownloadEventConsumer(self.download_event_iterator)
