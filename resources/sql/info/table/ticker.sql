@@ -1,0 +1,7 @@
+BEGIN;
+
+CREATE TABLE IF NOT EXISTS info.ticker (
+
+)
+
+END;

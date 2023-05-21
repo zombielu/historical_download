@@ -1,12 +1,9 @@
 from typing import Dict, Any
 
-from sqlalchemy.orm import declarative_base
 from sqlalchemy import inspect
 
-Base = declarative_base()
 
-
-class MyBase(Base):
+class MyBase:
 
     def as_dict(self) -> Dict[str, Any]:
         return {c.key: getattr(self, c.key)
