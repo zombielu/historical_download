@@ -10,8 +10,12 @@ CREATE TABLE IF NOT EXISTS event_dev.download_event_dev (
     to_date DATE NOT NULL,
     state TEXT NOT NULL DEFAULT 'pending',
     updated_at TIMESTAMP,
-    CONSTRAINT download_event_dev_ticker_id_fkey FOREIGN KEY (ticker_id) REFERENCES info_dev.ticker_dev(id)
+    CONSTRAINT download_event_dev_ticker_id_fkey
+        FOREIGN KEY (ticker_id) REFERENCES info_dev.ticker_dev(id)
 );
+
+CREATE INDEX download_event_dev_source_state_idx
+    ON event_dev.download_event_dev USING BTREE (source, state);
 
 -- function for trigger on [updated_at] timestamp
 CREATE OR REPLACE FUNCTION func_download_event_updated_at()

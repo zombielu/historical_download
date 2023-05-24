@@ -1,6 +1,7 @@
-import queue
-from typing import Optional, Literal, List
+import threading
+from typing import Optional, Literal
 
+from sqlalchemy import select, func, and_
 from sqlalchemy.orm import Session
 
 from historical_download.utils.db.model.event.download_event import \
@@ -12,6 +13,7 @@ from historical_download.utils.event.polygon_download_event import \
     PolygonDownloadEvent
 from historical_download.utils.event.yahoo_download_event import \
     YahooDownloadEvent
+from historical_download.utils.logger import Loggable
 from historical_download.utils.singleton import SingletonMeta
 
 
@@ -22,51 +24,67 @@ class DownloadEventIterator(metaclass=SingletonMeta):
             source: Literal['yahoo', 'polygon'],
             state: Literal['pending', 'queuing', 'processing', 'successful',
                            'failed', 'skipped'] = 'pending',
+            page_size: int = 1000,
     ):
-        self.source = source
-        self.state = state
+        self._logger = \
+            Loggable(f'{self.__module__}.{self.__class__.__name__}') \
+            .get_logger()
 
-        self.event_queue = queue.Queue()
-        events = self.get_events_from_db()
-        self.size = len(events)
-        for event in events:
-            self.event_queue.put(event)
+        self._page_size = page_size
 
-    def rec_obj_to_event(self, rec_obj: DownloadEvent) -> DataDownloadEvent:
-        if self.source == 'yahoo':
-            event_class = YahooDownloadEvent
-        elif self.source == 'polygon':
-            event_class = PolygonDownloadEvent
+        if source == 'yahoo':
+            self._event_class = YahooDownloadEvent
+        elif source == 'polygon':
+            self._event_class = PolygonDownloadEvent
         else:
-            raise ValueError(f'Unknown source: [{self.source}]')
+            raise ValueError(f'Unknown source: [{source}]')
 
-        return event_class(
-            event_id=rec_obj.id,
-            ticker_id=rec_obj.ticker_id,
-            multiplier=rec_obj.multiplier,
-            timespan=rec_obj.timespan,
-            from_date=rec_obj.from_date,
-            to_date=rec_obj.to_date,
-        )
+        self._iterated_event_count = 0
 
-    def get_events_from_db(self) -> List[DataDownloadEvent]:
-        engine = PgOp.get_or_create_engine()
-        with Session(engine) as session:
-            events = [
-                self.rec_obj_to_event(rec)
-                for rec in session.query(DownloadEvent)
-                .filter(
-                    DownloadEvent.source == self.source,
-                    DownloadEvent.state == self.state,
+        self._event_stmt = \
+            select(DownloadEvent)\
+            .where(
+                and_(
+                    DownloadEvent.source == source,
+                    DownloadEvent.state == state
                 )
-                .all()
-            ]
-        return events
+            )
+
+        self.size = self._get_event_amount()
+        self._logger.debug(f'Estimated event count: [{self.size}]')
+
+        self._lock = threading.Lock()
+
+        self._event_rec_obj_iter = self._get_event_rec_obj_iter()
 
     def __iter__(self):
         return self
 
+    def __del__(self):
+        self._logger.debug(f'A total of [{self._iterated_event_count}] '
+                           f'events are iterated.')
+
     def __next__(self) -> Optional[DataDownloadEvent]:
-        if self.event_queue.empty():
-            raise StopIteration()
-        return self.event_queue.get()
+        with self._lock:
+            event_rec_obj = next(self._event_rec_obj_iter)
+            self._iterated_event_count += 1
+
+            return self._event_class(
+                event_id=event_rec_obj.id,
+                ticker_id=event_rec_obj.ticker_id,
+                multiplier=event_rec_obj.multiplier,
+                timespan=event_rec_obj.timespan,
+                from_date=event_rec_obj.from_date,
+                to_date=event_rec_obj.to_date,
+            )
+
+    def _get_event_rec_obj_iter(self):
+        engine = PgOp.get_or_create_engine()
+        stmt = self._event_stmt.order_by(DownloadEvent.id)\
+            .execution_options(yield_per=self._page_size)
+        return Session(engine).scalars(stmt)
+
+    def _get_event_amount(self) -> int:
+        engine = PgOp.get_or_create_engine()
+        stmt = select(func.count()).select_from(self._event_stmt.subquery())
+        return Session(engine).execute(stmt).scalar_one()
