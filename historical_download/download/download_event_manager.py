@@ -2,9 +2,9 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from typing import Optional
 
 from historical_download.config import DB_POOL_SIZE, \
-    DOWNLOAD_CONSUMER_POOL_SIZE
-from historical_download.download.download_event_consumer import \
-    DownloadEventConsumer
+    DOWNLOAD_WORKER_POOL_SIZE
+from historical_download.download.download_event_worker import \
+    DownloadEventWorker
 from historical_download.download.download_event_iterator import \
     DownloadEventIterator
 from historical_download.utils.db.op.pg_op import PgOp
@@ -16,9 +16,17 @@ class DownloadEventManager:
         self,
         download_event_iterator: DownloadEventIterator,
         db_pool_size: Optional[int] = DB_POOL_SIZE,
-        download_consumer_pool_size: Optional[int] =
-            DOWNLOAD_CONSUMER_POOL_SIZE,
+        worker_pool_size: Optional[int] =
+            DOWNLOAD_WORKER_POOL_SIZE,
     ):
+        """
+        Args:
+            download_event_iterator: ...
+            db_pool_size: max amount of connections to the DB.
+            worker_pool_size: max amount of workers, of which each runs in a
+                thread and handles one download event at a time. This decides
+                the max amount of requests sent to the server.
+        """
         self._logger = \
             Loggable(f'{self.__module__}.{self.__class__.__name__}') \
             .get_logger()
@@ -29,27 +37,26 @@ class DownloadEventManager:
         if not db_pool_size or db_pool_size < 0:
             self.db_pool_size = DB_POOL_SIZE
 
-        self.download_consumer_pool_size = download_consumer_pool_size
-        if not download_consumer_pool_size or download_consumer_pool_size < 0:
-            self.download_consumer_pool_size = DOWNLOAD_CONSUMER_POOL_SIZE
-        self.download_consumer_pool_size = min(
-            self.download_consumer_pool_size,
-            self.download_event_iterator.size
+        if not worker_pool_size or worker_pool_size < 0:
+            worker_pool_size = DOWNLOAD_WORKER_POOL_SIZE
+        self.worker_pool_size = min(
+            worker_pool_size,
+            self.download_event_iterator.estimated_size
         )
 
         PgOp.set_pool_size(self.db_pool_size)
         self.db_engine = PgOp.get_or_create_engine()
 
     def handle_events(self) -> None:
-        if self.download_event_iterator.size <= 0:
+        if self.download_event_iterator.estimated_size <= 0:
             return
 
         with ThreadPoolExecutor(
-            max_workers=self.download_consumer_pool_size
+            max_workers=self.worker_pool_size
         ) as executor:
             futures = []
-            for _ in range(self.download_consumer_pool_size):
-                consumer = DownloadEventConsumer(self.download_event_iterator)
+            for _ in range(self.worker_pool_size):
+                consumer = DownloadEventWorker(self.download_event_iterator)
                 future = executor.submit(consumer.download)
                 futures.append(future)
 

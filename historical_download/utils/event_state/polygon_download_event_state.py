@@ -23,7 +23,9 @@ class PolygonDownloadEventStateQueuing(DownloadEventStateQueuing):
 class PolygonDownloadEventStateProcessing(DownloadEventStateProcessing):
 
     def download(self) -> None:
+        """Download data via Polygon API and store the data in the DB."""
         time.sleep(1)
+        raise ValueError
 
 
 class PolygonDownloadEventStateSuccessful(DownloadEventStateSuccessful):

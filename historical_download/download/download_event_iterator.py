@@ -1,5 +1,5 @@
 import threading
-from typing import Optional, Literal
+from typing import Literal
 
 from sqlalchemy import select, func, and_
 from sqlalchemy.orm import Session
@@ -18,6 +18,15 @@ from historical_download.utils.singleton import SingletonMeta
 
 
 class DownloadEventIterator(metaclass=SingletonMeta):
+    """This is an iterator of download event.
+
+    This iterator iterates specific event records from a table that stores
+    download events in a streaming way on the one hand. On the other hand,
+    it transforms the event records into instance of class [DataDownloadEvent]
+    and return to them iteratively.
+
+    This is a singleton.
+    """
 
     def __init__(
             self,
@@ -26,6 +35,13 @@ class DownloadEventIterator(metaclass=SingletonMeta):
                            'failed', 'skipped'] = 'pending',
             page_size: int = 1000,
     ):
+        """
+        Args:
+            source: The name of the data source.
+            state: Event state.
+            page_size: The amount of records to buffer when retrieving the
+                event records in a streaming way.
+        """
         self._logger = \
             Loggable(f'{self.__module__}.{self.__class__.__name__}') \
             .get_logger()
@@ -50,8 +66,8 @@ class DownloadEventIterator(metaclass=SingletonMeta):
                 )
             )
 
-        self.size = self._get_event_amount()
-        self._logger.debug(f'Estimated event count: [{self.size}]')
+        self.estimated_size = self._get_event_amount()
+        self._logger.debug(f'Estimated event count: [{self.estimated_size}]')
 
         self._lock = threading.Lock()
 
@@ -64,7 +80,7 @@ class DownloadEventIterator(metaclass=SingletonMeta):
         self._logger.debug(f'A total of [{self._iterated_event_count}] '
                            f'events are iterated.')
 
-    def __next__(self) -> Optional[DataDownloadEvent]:
+    def __next__(self) -> DataDownloadEvent:
         with self._lock:
             event_rec_obj = next(self._event_rec_obj_iter)
             self._iterated_event_count += 1
@@ -82,9 +98,11 @@ class DownloadEventIterator(metaclass=SingletonMeta):
         engine = PgOp.get_or_create_engine()
         stmt = self._event_stmt.order_by(DownloadEvent.id)\
             .execution_options(yield_per=self._page_size)
+
         return Session(engine).scalars(stmt)
 
     def _get_event_amount(self) -> int:
         engine = PgOp.get_or_create_engine()
         stmt = select(func.count()).select_from(self._event_stmt.subquery())
+
         return Session(engine).execute(stmt).scalar_one()

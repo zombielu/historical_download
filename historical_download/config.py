@@ -15,4 +15,9 @@ LOG_LEVEL = 'DEBUG'
 
 DB_POOL_SIZE = 20
 
-DOWNLOAD_CONSUMER_POOL_SIZE = 100
+DOWNLOAD_WORKER_POOL_SIZE = 100
+
+###############################################################################
+# Polygon API
+###############################################################################
+MAX_RETRY_ATTEMPT_ON_DOWNLOAD_FAILURE = 10

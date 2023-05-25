@@ -3,7 +3,8 @@ from historical_download.download.download_event_iterator import \
 from historical_download.utils.logger import Loggable
 
 
-class DownloadEventConsumer:
+class DownloadEventWorker:
+    """Handle download events from an iterator iteratively."""
 
     def __init__(
             self,
@@ -21,5 +22,8 @@ class DownloadEventConsumer:
                 event.set_processing_state()
                 event.download()
                 event.set_successful_state()
-            except:
+            except Exception as e:
+                self._logger.error(f'Failed to handled event with ID '
+                                   f'[{event.event_id}], '
+                                   f'the following is the exception: {e}')
                 event.set_failed_state()
