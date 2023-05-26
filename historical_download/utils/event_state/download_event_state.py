@@ -1,7 +1,8 @@
-from historical_download.utils.db.op.polygon.download_event_crud import \
+from historical_download.utils.db.op.event.download_event_crud import \
     DownloadEventCRUD
 from historical_download.utils.event.base import Event
 from historical_download.utils.event_state.base import EventState
+from historical_download.utils.logger import Loggable
 
 
 class DownloadEventState(EventState):
@@ -10,6 +11,9 @@ class DownloadEventState(EventState):
 
     def __init__(self, event: Event) -> None:
         self.event = event
+        self._logger = \
+            Loggable(f'{self.__module__}.{self.__class__.__name__}') \
+            .get_logger()
 
     def update_state_in_db(self) -> None:
         DownloadEventCRUD.update_one(

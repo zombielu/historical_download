@@ -1,3 +1,5 @@
+import time
+
 from historical_download.utils.event_state.download_event_state import (
     DownloadEventStateSuccessful,
     DownloadEventStateFailed,
@@ -21,7 +23,9 @@ class PolygonDownloadEventStateQueuing(DownloadEventStateQueuing):
 class PolygonDownloadEventStateProcessing(DownloadEventStateProcessing):
 
     def download(self) -> None:
-        pass
+        """Download data via Polygon API and store the data in the DB."""
+        time.sleep(1)
+        raise ValueError
 
 
 class PolygonDownloadEventStateSuccessful(DownloadEventStateSuccessful):
