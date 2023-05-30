@@ -19,3 +19,4 @@ class Ticker(Base, MyBase):
     description = Column(JSONB)
     market = Column(TEXT)
     type = Column(TEXT)
+    timezone = Column(TEXT)
