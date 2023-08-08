@@ -20,6 +20,7 @@ DOWNLOAD_WORKER_POOL_SIZE = 100
 ###############################################################################
 # Polygon API
 ###############################################################################
-MAX_RETRY_ATTEMPT_ON_DOWNLOAD_FAILURE = 7
+MAX_RETRY_ATTEMPT_ON_DOWNLOAD_FAILURE = 10
 MAX_BACKOFF_SECONDS = 61
-TIMESPAN_LIST = ['second', 'minute', 'hour', 'day', 'week', 'month', 'quarter', 'year']
+TIMESPAN_LIST = ['second', 'minute', 'hour', 'day', 'week', 'month', 'quarter',
+                 'year']

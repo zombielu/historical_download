@@ -50,20 +50,18 @@ class PolygonDownloadEventStateProcessing(DownloadEventStateProcessing):
 
         event_record = DownloadEventCRUD.read_one(rec_id=self.event.event_id)\
             .as_dict()
-        # is_valid_event = self.check_event(event_record)
-        # if is_valid_event:
-        ticker_id, aggs = self.download_data(rest_client, self.event.event_id)
-        col_to_val_list = self.get_insert_data_list(ticker_id, aggs)
-        Agg1MinuteCRUD.create_many(col_to_val_list)
-        # else:
-        #     event_record['state'] = 'failed'
-        #     DownloadEventCRUD.update_one(rec_id=self.event.event_id,
-        #                                  col_to_val=event_record)
+        is_valid_event = self.check_event(event_record)
+        if is_valid_event:
+            ticker_id, aggs = self.download_data(rest_client, event_record)
+            col_to_val_list = self.get_insert_data_list(ticker_id, aggs)
+            Agg1MinuteCRUD.create_many(col_to_val_list)
+        else:
+            raise Exception('event value is not valid!')
 
     def check_event(self, event_record: Dict) -> bool:
         try:
             assert event_record['from_date'] <= event_record['to_date']
-            assert event_record['to_date'] <= datetime.datetime.now().date()
+            assert event_record['from_date'] <= datetime.datetime.now().date()
             assert event_record['timespan'] in TIMESPAN_LIST
             assert event_record['multiplier'] > 0
             return True
@@ -73,10 +71,8 @@ class PolygonDownloadEventStateProcessing(DownloadEventStateProcessing):
     def download_data(
             self,
             rest_client: RESTClient,
-            record_id
+            event_record: Dict
     ) -> Tuple[int, List[Agg]]:
-        event_record = DownloadEventCRUD.read_one(rec_id=record_id) \
-            .as_dict()
         ticker_id = event_record['ticker_id']
         ticker_info = TickerCRUD.read_one(rec_id=ticker_id).as_dict()
         ticker_symbol = ticker_info['symbol']
