@@ -30,7 +30,7 @@ def retry_if_fail(
             None or empty, the retry will be triggered no matter what
             exception is raised.
     """
-    def outer_func(func):
+    def outer_func(func: Callable):
 
         def inner_func(*args, **kwargs):
             if retry_attempts < 1:
@@ -59,11 +59,18 @@ def retry_if_fail(
     return outer_func
 
 
-# @retry_if_fail(
-#     retry_attempts=4, max_backoff_seconds=5, exceptions=[ValueError])
-# def haha():
-#     raise ValueError
-#
-#
-# if __name__ == '__main__':
-#     haha()
+@retry_if_fail(
+    retry_attempts=5, max_backoff_seconds=14, exceptions=[])
+def haha():
+    raise RuntimeError
+
+
+if __name__ == '__main__':
+    # x = retry_if_fail(
+    #     retry_attempts=5,
+    #     max_backoff_seconds=10,
+    #     exceptions=[ValueError]
+    # )(haha)
+    #
+    # x()
+    haha()
