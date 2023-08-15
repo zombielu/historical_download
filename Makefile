@@ -1,4 +1,4 @@
-.PHONY: lint test
+.PHONY: lint test build_image
 
 hint:
 	echo "make [label]\n\n" \
@@ -12,3 +12,6 @@ lint:
 
 test:
 	pipenv run pytest tests
+
+build_image:
+	docker build -t zeeon/historical_download .

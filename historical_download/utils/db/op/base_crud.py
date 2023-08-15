@@ -93,8 +93,8 @@ class BaseCRUD:
         try:
             rec = session.query(cls.model_class) \
                 .filter(cls.model_class.id == rec_id).limit(1).one_or_none()
-            if rec is not None and is_expunge:
-                session.expunge(rec)
+            # if rec is not None and is_expunge:
+            #     session.expunge(rec)
             return rec
         finally:
             if not is_session_provided:
@@ -115,9 +115,9 @@ class BaseCRUD:
             recs = session.query(cls.model_class) \
                 .filter(cls.model_class.id.in_(rec_ids)) \
                 .all()
-            if recs and not is_expunge:
-                for rec in recs:
-                    session.expunge(rec)
+            # if recs and is_expunge:
+            #     for rec in recs:
+            #         session.expunge(rec)
             return recs
         finally:
             if not is_session_provided:
