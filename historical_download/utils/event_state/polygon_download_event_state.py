@@ -1,4 +1,6 @@
 import datetime
+import os.path
+from copy import deepcopy
 from typing import Dict, List, Tuple
 
 import polygon
@@ -9,6 +11,7 @@ from polygon.rest.models import Agg
 from historical_download.config import MAX_BACKOFF_SECONDS, \
     MAX_RETRY_ATTEMPT_ON_DOWNLOAD_FAILURE, \
     TIMESPAN_LIST
+from historical_download.utils.aws.s3.put import save_dicts_as_json_gz
 from historical_download.utils.db.op.info.ticker_crud import TickerCRUD
 from historical_download.utils.db.op.polygon.agg_1_minute_crud import \
     Agg1MinuteCRUD
@@ -54,9 +57,38 @@ class PolygonDownloadEventStateProcessing(DownloadEventStateProcessing):
         if is_valid_event:
             ticker_id, aggs = self.download_data(rest_client, event_record)
             col_to_val_list = self.get_insert_data_list(ticker_id, aggs)
+
+            if not col_to_val_list:
+                self._logger.info(f'Event[{self.event.event_id}]: No data '
+                                  f'is found.')
+                return
+
             Agg1MinuteCRUD.create_many(col_to_val_list)
+
+            self.save_in_s3(col_to_val_list)
         else:
             raise Exception('event value is not valid!')
+
+    def save_in_s3(self, col_to_val_list: List[dict]) -> None:
+        dicts = []
+        for dic in col_to_val_list:
+            new_dic = deepcopy(dic)
+            new_dic['window_start_at'] = new_dic['window_start_at'].timestamp()
+            dicts.append(new_dic)
+
+        dest_uri = os.path.join(
+            Secret.s3_uri_zeeon_polygon_data,
+            Secret.stage,
+            f'ticker_id={self.event.ticker_id}',
+            f'{self.event.from_date}_{self.event.to_date}.json.gz'
+        )
+
+        self._logger.info(f'Saving data to [{dest_uri}]...')
+        save_dicts_as_json_gz(
+            dicts=dicts,
+            dest_uri=dest_uri,
+        )
+        self._logger.info(f'Saved data to [{dest_uri}]')
 
     def check_event(self, event_record: Dict) -> bool:
         try:
@@ -100,8 +132,8 @@ class PolygonDownloadEventStateProcessing(DownloadEventStateProcessing):
             window_start_time = datetime.datetime.fromtimestamp(
                 record_dict['timestamp'] / 1000)
             timezone = pytz.timezone('America/New_York')
-            window_start_time_with_timezone = timezone.localize(
-                window_start_time)
+            window_start_time_with_timezone = \
+                window_start_time.astimezone(timezone)
             col_to_val = {'ticker_id': ticker_id,
                           'window_start_at': window_start_time_with_timezone,
                           'open': record_dict['open'],

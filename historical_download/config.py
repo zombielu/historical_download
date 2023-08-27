@@ -15,7 +15,7 @@ LOG_LEVEL = 'DEBUG'
 
 DB_POOL_SIZE = 20
 
-DOWNLOAD_WORKER_POOL_SIZE = 100
+DOWNLOAD_WORKER_POOL_SIZE = 1
 
 ###############################################################################
 # Polygon API
