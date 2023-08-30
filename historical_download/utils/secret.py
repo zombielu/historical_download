@@ -102,6 +102,26 @@ class SecretProperties(type):
         cls.__load_dot_env()
         return os.getenv('TABLE_NAME_INFO_TICKER_TO_TAG')
 
+    @property
+    def aws_access_key_id(cls):
+        cls.__load_dot_env()
+        return os.getenv('AWS_ACCESS_KEY_ID')
+
+    @property
+    def aws_secret_access_key(cls):
+        cls.__load_dot_env()
+        return os.getenv('AWS_SECRET_ACCESS_KEY')
+
+    @property
+    def aws_default_region(cls):
+        cls.__load_dot_env()
+        return os.getenv('AWS_DEFAULT_REGION')
+
+    @property
+    def s3_uri_zeeon_polygon_data(cls):
+        cls.__load_dot_env()
+        return os.getenv('S3_URI_ZEEON_POLYGON_DATA')
+
 
 class Secret(metaclass=SecretProperties):
     """Environment variables are stored as static variables in this class."""
@@ -122,5 +142,5 @@ def property_generation_helper(env_var_name: str) -> str:
 
 
 if __name__ == '__main__':
-    x = property_generation_helper('TABLE_NAME_INFO_TICKER_TO_TAG')
+    x = property_generation_helper('S3_URI_ZEEON_POLYGON_DATA')
     print(x)
